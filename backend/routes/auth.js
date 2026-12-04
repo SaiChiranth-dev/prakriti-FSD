@@ -6,10 +6,7 @@ const { authenticate } = require('../middleware/auth');
 const router = express.Router();
 
 function createToken(userId) {
-  const secret = process.env.JWT_SECRET;
-  if (!secret) {
-    throw new Error('JWT_SECRET is not configured');
-  }
+  const secret = process.env.JWT_SECRET || 'prakriti_dev_jwt_secret_change_in_production';
   return jwt.sign({ id: userId }, secret, {
     expiresIn: process.env.JWT_EXPIRES_IN || '7d',
   });

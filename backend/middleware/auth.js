@@ -12,10 +12,7 @@ async function authenticate(req, res, next) {
 
   const token = authHeader.slice(7).trim();
   try {
-    const secret = process.env.JWT_SECRET;
-    if (!secret) {
-      throw new Error('JWT_SECRET is not configured');
-    }
+    const secret = process.env.JWT_SECRET || 'prakriti_dev_jwt_secret_change_in_production';
 
     const decoded = jwt.verify(token, secret);
     const user = await User.findById(decoded.id);
