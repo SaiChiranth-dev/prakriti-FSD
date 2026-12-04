@@ -70,12 +70,67 @@
         .message {
             padding: 14px 18px;
             border-radius: 12px;
-            max-width: 70%;
+            max-width: 72%;
             line-height: 1.5;
+            white-space: pre-wrap;
         }
         .user-message {
             background: #dceedd;
             align-self: flex-end;
+            color: #153624;
+        }
+        .assistant-message {
+            background: #ffffff;
+            border: 1px solid #d7e4d7;
+            align-self: flex-start;
+            color: #24362b;
+        }
+        .message-meta {
+            display: block;
+            font-size: 11px;
+            color: #66776a;
+            margin-top: 6px;
+        }
+        .header-actions {
+            display: flex;
+            align-items: center;
+            gap: 10px;
+            flex-wrap: wrap;
+        }
+        .user-badge {
+            font-size: 13px;
+            font-weight: normal;
+            background: rgba(255, 255, 255, 0.14);
+            padding: 6px 12px;
+            border-radius: 999px;
+            color: #e7f0e7;
+        }
+        .header-btn {
+            border: none;
+            cursor: pointer;
+            padding: 8px 14px;
+            font-size: 13px;
+            font-weight: bold;
+            border-radius: 8px;
+            color: white;
+            background: #246b45;
+            transition: background 0.2s;
+        }
+        .header-btn:hover {
+            background: #315d42;
+        }
+        .logout-btn {
+            background: #9f2d2d;
+        }
+        .logout-btn:hover {
+            background: #b83b3b;
+        }
+        .chat-status {
+            text-align: center;
+            font-size: 13px;
+            color: #9f2d2d;
+            margin-bottom: 8px;
+            min-height: 18px;
         }
         .bottom-area {
             background: white;
@@ -126,41 +181,169 @@
 <body>
     <header>
         <span>🌿 PRAKRITI — Factory Portal</span>
-        <a href="index.html" class="back-button">← Back to Home</a>
+        <div class="header-actions">
+            <span class="user-badge" id="userBadge">Loading profile...</span>
+            <button type="button" class="header-btn" id="clearChatBtn">Clear Chat</button>
+            <a href="index.html" class="back-button">← Back to Home</a>
+            <button type="button" class="header-btn logout-btn" id="logoutBtn">Logout</button>
+        </div>
     </header>
     <div class="chat-area" id="chatArea">
         <div class="welcome" id="welcome">
             <h2>Welcome to PRAKRITI</h2>
             <p>Ask questions about your factory, pollution and sustainable alternatives.</p>
-            <p>How can we help you today?</p>
+            <p>Your conversations are saved to your account.</p>
         </div>
     </div>
     <div class="bottom-area">
+        <div class="chat-status" id="chatStatus"></div>
         <div class="chat-box">
-            <button class="plus-button" type="button">+</button>
+            <button class="plus-button" type="button" title="Attach (coming soon)">+</button>
             <textarea id="messageInput" placeholder="Ask PRAKRITI anything..."></textarea>
-            <button class="send-button" type="button" onclick="sendMessage()">Send</button>
+            <button class="send-button" id="sendButton" type="button" onclick="sendMessage()">Send</button>
         </div>
     </div>
+    <script src="auth.js"></script>
     <script>
-        function sendMessage() {
-            const input = document.getElementById("messageInput");
-            const chatArea = document.getElementById("chatArea");
-            const message = input.value.trim();
-            if (message === "") {
-                return;
+        const chatArea = document.getElementById("chatArea");
+        const messageInput = document.getElementById("messageInput");
+        const sendButton = document.getElementById("sendButton");
+        const chatStatus = document.getElementById("chatStatus");
+        const userBadge = document.getElementById("userBadge");
+
+        function showWelcome() {
+            if (!document.getElementById("welcome")) {
+                const welcomeDiv = document.createElement("div");
+                welcomeDiv.className = "welcome";
+                welcomeDiv.id = "welcome";
+                welcomeDiv.innerHTML = `
+                    <h2>Welcome to PRAKRITI</h2>
+                    <p>Ask questions about your factory, pollution and sustainable alternatives.</p>
+                    <p>Your conversations are saved to your account.</p>
+                `;
+                chatArea.appendChild(welcomeDiv);
             }
+        }
+
+        function removeWelcome() {
             const welcome = document.getElementById("welcome");
             if (welcome) {
                 welcome.remove();
             }
+        }
+
+        function appendMessage(role, content, createdAt) {
+            removeWelcome();
             const messageDiv = document.createElement("div");
-            messageDiv.className = "message user-message";
-            messageDiv.textContent = message;
+            messageDiv.className = `message ${role === "user" ? "user-message" : "assistant-message"}`;
+            messageDiv.textContent = content;
+
+            if (createdAt) {
+                const meta = document.createElement("span");
+                meta.className = "message-meta";
+                const date = new Date(createdAt);
+                const label = role === "user" ? "You" : "PRAKRITI";
+                meta.textContent = `${label} • ${date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
+                messageDiv.appendChild(meta);
+            }
+
             chatArea.appendChild(messageDiv);
-            input.value = "";
             chatArea.scrollTop = chatArea.scrollHeight;
         }
+
+        async function loadDashboard() {
+            if (!getAuthToken()) {
+                window.location.href = "index.html?login=required";
+                return;
+            }
+
+            try {
+                const meData = await apiRequest("/api/auth/me");
+                const user = meData.user;
+                saveAuthSession(getAuthToken(), user);
+                userBadge.textContent = user.factoryName
+                    ? `${user.name} (${user.factoryName})`
+                    : user.name;
+
+                const chatData = await apiRequest("/api/chats");
+                chatArea.innerHTML = "";
+                if (!chatData.messages || chatData.messages.length === 0) {
+                    showWelcome();
+                } else {
+                    chatData.messages.forEach((msg) => {
+                        appendMessage(msg.role, msg.content, msg.createdAt);
+                    });
+                }
+            } catch (err) {
+                if (err.status === 401) {
+                    clearAuthSession();
+                    window.location.href = "index.html?login=required";
+                    return;
+                }
+                chatStatus.textContent = err.message || "Could not connect to backend.";
+            }
+        }
+
+        async function sendMessage() {
+            const message = messageInput.value.trim();
+            if (message === "") {
+                return;
+            }
+
+            chatStatus.textContent = "";
+            sendButton.disabled = true;
+            sendButton.textContent = "Sending...";
+
+            try {
+                const data = await apiRequest("/api/chats", {
+                    method: "POST",
+                    body: JSON.stringify({ message }),
+                });
+                appendMessage(data.userMessage.role, data.userMessage.content, data.userMessage.createdAt);
+                appendMessage(
+                    data.assistantMessage.role,
+                    data.assistantMessage.content,
+                    data.assistantMessage.createdAt
+                );
+                messageInput.value = "";
+            } catch (err) {
+                if (err.status === 401) {
+                    clearAuthSession();
+                    window.location.href = "index.html?login=required";
+                    return;
+                }
+                chatStatus.textContent = err.message || "Failed to send message.";
+            } finally {
+                sendButton.disabled = false;
+                sendButton.textContent = "Send";
+                messageInput.focus();
+            }
+        }
+
+        document.getElementById("clearChatBtn").addEventListener("click", async () => {
+            chatStatus.textContent = "";
+            try {
+                await apiRequest("/api/chats", { method: "DELETE" });
+                chatArea.innerHTML = "";
+                showWelcome();
+            } catch (err) {
+                chatStatus.textContent = err.message || "Failed to clear chat history.";
+            }
+        });
+
+        document.getElementById("logoutBtn").addEventListener("click", () => {
+            clearAuthSession();
+            window.location.href = "index.html";
+        });
+
+        messageInput.addEventListener("keydown", (event) => {
+            if (event.key === "Enter" && !event.shiftKey) {
+                event.preventDefault();
+                sendMessage();
+            }
+        });
+
+        loadDashboard();
     </script>
 </body>
 </html>

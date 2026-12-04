@@ -18,7 +18,8 @@
             <a href="#about">About</a>
             <a href="#petroleum">Petroleum Industry</a>
             <a href="#mission">Our mission</a>
-            <a class="nav-cta" href="dashboard.html">Factory portal ↗</a>
+            <a class="nav-cta" href="dashboard.html" data-portal-link>Factory portal ↗</a>
+            <button type="button" class="nav-login-btn" id="openLoginBtn">Login</button>
         </nav>
     </header>
     <main>
@@ -31,7 +32,7 @@
                 <p class="project-full-name">Pollution Reduction through Advanced Knowledge, Renewables &amp; Industrial Tech Innovation</p>
                 <p class="hero-description">Make informed choices for your factory. Understand your environmental impact and explore practical, sustainable alternatives for a healthier planet.</p>
                 <div class="hero-actions">
-                    <a class="button button-primary button-large" href="dashboard.html">Explore PRAKRITI <span>→</span></a>
+                    <button type="button" class="button button-primary button-large" id="heroLoginBtn">Login to Factory Portal <span>→</span></button>
                     <a class="button button-glass button-large" href="#about">Discover our mission</a>
                 </div>
                 <div class="hero-note"><span>♻</span> Better insights. Smarter decisions. Lower emissions.</div>
@@ -106,7 +107,7 @@
                 <h2>Innovation that works<br>with nature.</h2>
                 <p>Help industries  take the next step towards cleaner, more responsible operations.</p>
             </div>
-            <a class="button button-light button-large" href="dashboard.html">Open factory portal <span>→</span></a>
+            <a class="button button-light button-large" href="dashboard.html" data-portal-link>Open factory portal <span>→</span></a>
         </section>
     </main>
     
@@ -118,5 +119,207 @@
         <p>Designed for a more sustainable industrial future.</p>
         <span>© 2026 PRAKRITI Project</span>
     </footer>
+
+    <!-- Login / Register Modal -->
+    <div class="auth-modal-overlay" id="authModal" aria-hidden="true">
+        <div class="auth-modal" role="dialog" aria-modal="true" aria-labelledby="authModalTitle">
+            <button type="button" class="auth-close-btn" id="closeLoginBtn" aria-label="Close login modal">&times;</button>
+            <div class="auth-header">
+                <h2 id="authModalTitle">Welcome to PRAKRITI</h2>
+                <p>Sign in to access your Factory Portal and saved chat history.</p>
+            </div>
+            <div class="auth-tabs">
+                <button type="button" class="auth-tab active" id="loginTabBtn">Login</button>
+                <button type="button" class="auth-tab" id="registerTabBtn">Create Account</button>
+            </div>
+            <div class="auth-feedback" id="authFeedback"></div>
+
+            <form class="auth-form" id="loginForm">
+                <div class="auth-field">
+                    <label for="loginEmail">Email Address</label>
+                    <input type="email" id="loginEmail" required placeholder="you@factory.com">
+                </div>
+                <div class="auth-field">
+                    <label for="loginPassword">Password</label>
+                    <input type="password" id="loginPassword" required placeholder="Enter your password">
+                </div>
+                <button type="submit" class="auth-submit-btn" id="loginSubmitBtn">Login &amp; Open Portal →</button>
+            </form>
+
+            <form class="auth-form hidden" id="registerForm">
+                <div class="auth-field">
+                    <label for="registerName">Full Name</label>
+                    <input type="text" id="registerName" required placeholder="Your full name">
+                </div>
+                <div class="auth-field">
+                    <label for="registerFactory">Factory / Organization (Optional)</label>
+                    <input type="text" id="registerFactory" placeholder="e.g. GreenTech Refinery">
+                </div>
+                <div class="auth-field">
+                    <label for="registerEmail">Email Address</label>
+                    <input type="email" id="registerEmail" required placeholder="you@factory.com">
+                </div>
+                <div class="auth-field">
+                    <label for="registerPassword">Password</label>
+                    <input type="password" id="registerPassword" required minlength="6" placeholder="Minimum 6 characters">
+                </div>
+                <button type="submit" class="auth-submit-btn" id="registerSubmitBtn">Create Account &amp; Continue →</button>
+            </form>
+        </div>
+    </div>
+
+    <script src="auth.js"></script>
+    <script>
+        (function initAuthModal() {
+            const modal = document.getElementById('authModal');
+            const openLoginBtn = document.getElementById('openLoginBtn');
+            const heroLoginBtn = document.getElementById('heroLoginBtn');
+            const closeLoginBtn = document.getElementById('closeLoginBtn');
+            const loginTabBtn = document.getElementById('loginTabBtn');
+            const registerTabBtn = document.getElementById('registerTabBtn');
+            const loginForm = document.getElementById('loginForm');
+            const registerForm = document.getElementById('registerForm');
+            const feedback = document.getElementById('authFeedback');
+            const portalLinks = document.querySelectorAll('[data-portal-link]');
+
+            function showFeedback(message, type) {
+                feedback.textContent = message;
+                feedback.className = `auth-feedback ${type}`;
+            }
+
+            function clearFeedback() {
+                feedback.textContent = '';
+                feedback.className = 'auth-feedback';
+            }
+
+            function openModal(notice = '') {
+                clearFeedback();
+                if (notice) {
+                    showFeedback(notice, 'info');
+                }
+                modal.classList.add('open');
+                modal.setAttribute('aria-hidden', 'false');
+            }
+
+            function closeModal() {
+                modal.classList.remove('open');
+                modal.setAttribute('aria-hidden', 'true');
+            }
+
+            function switchTab(mode) {
+                clearFeedback();
+                if (mode === 'login') {
+                    loginTabBtn.classList.add('active');
+                    registerTabBtn.classList.remove('active');
+                    loginForm.classList.remove('hidden');
+                    registerForm.classList.add('hidden');
+                } else {
+                    registerTabBtn.classList.add('active');
+                    loginTabBtn.classList.remove('active');
+                    registerForm.classList.remove('hidden');
+                    loginForm.classList.add('hidden');
+                }
+            }
+
+            function updateNavbarForSession() {
+                const token = getAuthToken();
+                const user = getStoredUser();
+                if (token && user) {
+                    openLoginBtn.textContent = `Logged in: ${user.name.split(' ')[0]}`;
+                    heroLoginBtn.innerHTML = 'Go to Factory Portal <span>→</span>';
+                }
+            }
+
+            openLoginBtn.addEventListener('click', () => {
+                if (getAuthToken()) {
+                    window.location.href = 'dashboard.html';
+                    return;
+                }
+                openModal();
+            });
+
+            heroLoginBtn.addEventListener('click', () => {
+                if (getAuthToken()) {
+                    window.location.href = 'dashboard.html';
+                    return;
+                }
+                openModal();
+            });
+
+            portalLinks.forEach((link) => {
+                link.addEventListener('click', (event) => {
+                    if (!getAuthToken()) {
+                        event.preventDefault();
+                        openModal('Please log in to open the Factory Portal.');
+                    }
+                });
+            });
+
+            closeLoginBtn.addEventListener('click', closeModal);
+            modal.addEventListener('click', (event) => {
+                if (event.target === modal) {
+                    closeModal();
+                }
+            });
+
+            loginTabBtn.addEventListener('click', () => switchTab('login'));
+            registerTabBtn.addEventListener('click', () => switchTab('register'));
+
+            loginForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                clearFeedback();
+                const submitBtn = document.getElementById('loginSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Logging in...';
+
+                try {
+                    const email = document.getElementById('loginEmail').value.trim();
+                    const password = document.getElementById('loginPassword').value;
+                    const data = await apiRequest('/api/auth/login', {
+                        method: 'POST',
+                        body: JSON.stringify({ email, password }),
+                    });
+                    saveAuthSession(data.token, data.user);
+                    window.location.href = 'dashboard.html';
+                } catch (err) {
+                    showFeedback(err.message || 'Login failed. Please check your credentials.', 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Login & Open Portal →';
+                }
+            });
+
+            registerForm.addEventListener('submit', async (event) => {
+                event.preventDefault();
+                clearFeedback();
+                const submitBtn = document.getElementById('registerSubmitBtn');
+                submitBtn.disabled = true;
+                submitBtn.textContent = 'Creating account...';
+
+                try {
+                    const name = document.getElementById('registerName').value.trim();
+                    const factoryName = document.getElementById('registerFactory').value.trim();
+                    const email = document.getElementById('registerEmail').value.trim();
+                    const password = document.getElementById('registerPassword').value;
+                    const data = await apiRequest('/api/auth/register', {
+                        method: 'POST',
+                        body: JSON.stringify({ name, factoryName, email, password }),
+                    });
+                    saveAuthSession(data.token, data.user);
+                    window.location.href = 'dashboard.html';
+                } catch (err) {
+                    showFeedback(err.message || 'Registration failed.', 'error');
+                    submitBtn.disabled = false;
+                    submitBtn.textContent = 'Create Account & Continue →';
+                }
+            });
+
+            updateNavbarForSession();
+
+            const params = new URLSearchParams(window.location.search);
+            if (params.get('login') === 'required' && !getAuthToken()) {
+                openModal('Please log in to access the Factory Portal.');
+            }
+        })();
+    </script>
 </body>
 </html>
