@@ -1,10 +1,12 @@
-
 <!DOCTYPE html>
 <html lang="en">
 <head>
     <meta charset="UTF-8">
     <meta name="viewport" content="width=device-width, initial-scale=1.0">
     <title>PRAKRITI | Factory Portal</title>
+    <link rel="stylesheet" href="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.css">
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/katex.min.js"></script>
+    <script defer src="https://cdn.jsdelivr.net/npm/katex@0.16.11/dist/contrib/auto-render.min.js"></script>
     <style>
         * {
             margin: 0;
@@ -46,6 +48,79 @@
         .back-button:hover {
             background: #315d42;
         }
+        .kb-bar {
+            background: #e7f0e7;
+            border-bottom: 1px solid #d0dfd0;
+            padding: 10px 30px;
+            display: flex;
+            align-items: center;
+            justify-content: space-between;
+            flex-wrap: wrap;
+            gap: 10px;
+            font-size: 13px;
+            color: #174d32;
+        }
+        .kb-info {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 8px;
+        }
+        .kb-docs-list {
+            display: flex;
+            align-items: center;
+            flex-wrap: wrap;
+            gap: 6px;
+        }
+        .kb-doc-pill {
+            display: inline-flex;
+            align-items: center;
+            gap: 6px;
+            background: #ffffff;
+            border: 1px solid #c6dac6;
+            color: #174d32;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+        .kb-doc-remove {
+            border: none;
+            background: transparent;
+            color: #9f2d2d;
+            font-weight: bold;
+            cursor: pointer;
+            font-size: 13px;
+            line-height: 1;
+            padding: 0 2px;
+        }
+        .kb-doc-remove:hover {
+            color: #b83b3b;
+        }
+        .kb-admin-badge {
+            background: #dceedd;
+            color: #174d32;
+            padding: 3px 10px;
+            border-radius: 999px;
+            font-size: 12px;
+        }
+        .kb-upload-btn {
+            border: 1px solid #174d32;
+            background: #ffffff;
+            color: #174d32;
+            padding: 6px 12px;
+            border-radius: 8px;
+            font-size: 12px;
+            font-weight: bold;
+            cursor: pointer;
+            transition: background 0.2s;
+        }
+        .kb-upload-btn:hover {
+            background: #dceedd;
+        }
+        .kb-upload-btn:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
+        }
         .chat-area {
             flex: 1;
             padding: 30px;
@@ -58,6 +133,7 @@
             text-align: center;
             margin: auto;
             color: #315d42;
+            max-width: 600px;
         }
         .welcome h2 {
             font-size: 30px;
@@ -66,18 +142,21 @@
         .welcome p {
             font-size: 16px;
             color: #66776a;
+            margin-bottom: 6px;
         }
         .message {
             padding: 14px 18px;
             border-radius: 12px;
-            max-width: 72%;
-            line-height: 1.5;
-            white-space: pre-wrap;
+            max-width: 78%;
+            line-height: 1.6;
+            word-wrap: break-word;
+            overflow-wrap: anywhere;
         }
         .user-message {
             background: #dceedd;
             align-self: flex-end;
             color: #153624;
+            white-space: pre-wrap;
         }
         .assistant-message {
             background: #ffffff;
@@ -85,11 +164,104 @@
             align-self: flex-start;
             color: #24362b;
         }
+        .system-notice {
+            align-self: center;
+            background: #e7f0e7;
+            border: 1px solid #c6dac6;
+            color: #174d32;
+            padding: 8px 14px;
+            border-radius: 999px;
+            font-size: 13px;
+            text-align: center;
+            max-width: 85%;
+        }
+        .message-body p {
+            margin-bottom: 10px;
+        }
+        .message-body p:last-child {
+            margin-bottom: 0;
+        }
+        .message-body h1,
+        .message-body h2,
+        .message-body h3,
+        .message-body h4 {
+            color: #174d32;
+            margin: 12px 0 6px;
+            line-height: 1.3;
+        }
+        .message-body h1:first-child,
+        .message-body h2:first-child,
+        .message-body h3:first-child,
+        .message-body h4:first-child {
+            margin-top: 0;
+        }
+        .message-body ul,
+        .message-body ol {
+            margin: 8px 0 10px 22px;
+        }
+        .message-body li {
+            margin-bottom: 4px;
+        }
+        .message-body blockquote {
+            border-left: 3px solid #246b45;
+            padding-left: 12px;
+            color: #465c4d;
+            margin: 8px 0;
+        }
+        .message-body hr {
+            border: none;
+            border-top: 1px solid #d7e4d7;
+            margin: 12px 0;
+        }
+        .message-body code {
+            background: #f0f5f0;
+            color: #174d32;
+            padding: 2px 6px;
+            border-radius: 4px;
+            font-family: Consolas, Monaco, monospace;
+            font-size: 0.9em;
+        }
+        .message-body pre {
+            background: #f4f7f3;
+            border: 1px solid #d7e4d7;
+            border-radius: 8px;
+            padding: 12px;
+            overflow-x: auto;
+            margin: 10px 0;
+        }
+        .message-body pre code {
+            background: transparent;
+            padding: 0;
+            font-size: 13px;
+            color: #1d3527;
+        }
+        .message-body table {
+            width: 100%;
+            border-collapse: collapse;
+            margin: 10px 0;
+            font-size: 14px;
+        }
+        .message-body th,
+        .message-body td {
+            border: 1px solid #d7e4d7;
+            padding: 6px 10px;
+            text-align: left;
+        }
+        .message-body th {
+            background: #e7f0e7;
+            color: #174d32;
+        }
+        .message-body .katex-display {
+            overflow-x: auto;
+            overflow-y: hidden;
+            padding: 6px 0;
+            margin: 8px 0;
+        }
         .message-meta {
             display: block;
             font-size: 11px;
             color: #66776a;
-            margin-top: 6px;
+            margin-top: 8px;
         }
         .header-actions {
             display: flex;
@@ -132,9 +304,13 @@
             margin-bottom: 8px;
             min-height: 18px;
         }
+        .chat-status.info {
+            color: #174d32;
+            font-weight: bold;
+        }
         .bottom-area {
             background: white;
-            padding: 20px;
+            padding: 16px 20px 20px;
             border-top: 1px solid #ddd;
         }
         .chat-box {
@@ -153,6 +329,17 @@
             color: #174d32;
             font-size: 27px;
             cursor: pointer;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            transition: background 0.2s;
+        }
+        .plus-button:hover {
+            background: #dceedd;
+        }
+        .plus-button:disabled {
+            opacity: 0.6;
+            cursor: not-allowed;
         }
         textarea {
             flex: 1;
@@ -176,6 +363,10 @@
         .send-button:hover {
             background: #246b45;
         }
+        .send-button:disabled {
+            opacity: 0.65;
+            cursor: not-allowed;
+        }
     </style>
 </head>
 <body>
@@ -188,18 +379,28 @@
             <button type="button" class="header-btn logout-btn" id="logoutBtn">Logout</button>
         </div>
     </header>
+    <div class="kb-bar">
+        <div class="kb-info">
+            <strong>Chat Documents:</strong>
+            <span id="kbCountLabel">Checking...</span>
+            <div class="kb-docs-list" id="kbDocsList"></div>
+            <span class="kb-admin-badge" id="adminKbLabel">Admin Instructions: 0 active</span>
+        </div>
+        <button type="button" class="kb-upload-btn" id="kbUploadBtn">+ Upload Document (.pdf, .txt, .docx)</button>
+    </div>
     <div class="chat-area" id="chatArea">
         <div class="welcome" id="welcome">
             <h2>Welcome to PRAKRITI</h2>
-            <p>Ask questions about your factory, pollution and sustainable alternatives.</p>
-            <p>Your conversations are saved to your account.</p>
+            <p>Ask questions about your factory, pollution, calculations, and sustainable alternatives.</p>
+            <p>Click <strong>+</strong> below to upload <strong>.pdf</strong>, <strong>.txt</strong>, or <strong>.docx</strong> files into your processed chat documents.</p>
         </div>
     </div>
     <div class="bottom-area">
         <div class="chat-status" id="chatStatus"></div>
         <div class="chat-box">
-            <button class="plus-button" type="button" title="Attach (coming soon)">+</button>
-            <textarea id="messageInput" placeholder="Ask PRAKRITI anything..."></textarea>
+            <input type="file" id="docUploadInput" accept=".pdf,.txt,.docx" multiple hidden>
+            <button class="plus-button" id="uploadPlusBtn" type="button" title="Upload .pdf, .txt, or .docx document">+</button>
+            <textarea id="messageInput" placeholder="Ask PRAKRITI anything (powered by Qwen 2.5 RAG)..."></textarea>
             <button class="send-button" id="sendButton" type="button" onclick="sendMessage()">Send</button>
         </div>
     </div>
@@ -210,6 +411,219 @@
         const sendButton = document.getElementById("sendButton");
         const chatStatus = document.getElementById("chatStatus");
         const userBadge = document.getElementById("userBadge");
+        const docUploadInput = document.getElementById("docUploadInput");
+        const uploadPlusBtn = document.getElementById("uploadPlusBtn");
+        const kbUploadBtn = document.getElementById("kbUploadBtn");
+        const kbCountLabel = document.getElementById("kbCountLabel");
+        const kbDocsList = document.getElementById("kbDocsList");
+        const adminKbLabel = document.getElementById("adminKbLabel");
+
+        const ALLOWED_EXTENSIONS = [".pdf", ".txt", ".docx"];
+
+        function setStatus(message, type = "error") {
+            chatStatus.textContent = message || "";
+            chatStatus.className = type === "info" ? "chat-status info" : "chat-status";
+        }
+
+        function escapeHtml(text) {
+            return String(text)
+                .replace(/&/g, "&amp;")
+                .replace(/</g, "&lt;")
+                .replace(/>/g, "&gt;")
+                .replace(/"/g, "&quot;")
+                .replace(/'/g, "&#39;");
+        }
+
+        function applyInlineMarkdown(escapedLine) {
+            return escapedLine
+                .replace(/\*\*(.+?)\*\*/g, "<strong>$1</strong>")
+                .replace(/__(.+?)__/g, "<strong>$1</strong>")
+                .replace(/(^|[^*])\*([^*\n]+?)\*(?!\*)/g, "$1<em>$2</em>");
+        }
+
+        function formatMarkdownWithLatex(rawText) {
+            const codeBlocks = [];
+            const inlineCodes = [];
+            const mathBlocks = [];
+
+            let text = String(rawText || "").replace(/\r\n/g, "\n");
+
+            // 1. Protect fenced code blocks
+            text = text.replace(/```([a-zA-Z0-9_-]*)\n?([\s\S]*?)```/g, (_m, _lang, code) => {
+                const idx = codeBlocks.length;
+                codeBlocks.push(`<pre><code>${escapeHtml(code.replace(/\n$/, ""))}</code></pre>`);
+                return `@@CODEBLOCK_${idx}@@`;
+            });
+
+            // 2. Protect inline code
+            text = text.replace(/`([^`\n]+)`/g, (_m, code) => {
+                const idx = inlineCodes.length;
+                inlineCodes.push(`<code>${escapeHtml(code)}</code>`);
+                return `@@INLINECODE_${idx}@@`;
+            });
+
+            // 3. Protect LaTeX display math ($$...$$ and \[...\])
+            text = text.replace(/\$\$([\s\S]+?)\$\$/g, (match) => {
+                const idx = mathBlocks.length;
+                mathBlocks.push(escapeHtml(match));
+                return `@@MATH_${idx}@@`;
+            });
+            text = text.replace(/\\\[([\s\S]+?)\\\]/g, (match) => {
+                const idx = mathBlocks.length;
+                mathBlocks.push(escapeHtml(match));
+                return `@@MATH_${idx}@@`;
+            });
+
+            // 4. Protect LaTeX inline math (\(...\) and $...$)
+            text = text.replace(/\\\(([\s\S]+?)\\\)/g, (match) => {
+                const idx = mathBlocks.length;
+                mathBlocks.push(escapeHtml(match));
+                return `@@MATH_${idx}@@`;
+            });
+            text = text.replace(/(^|[^\\])\$(\S(?:[^\n$]*?\S)?)\$/g, (_m, prefix, body) => {
+                const idx = mathBlocks.length;
+                mathBlocks.push(escapeHtml(`$${body}$`));
+                return `${prefix}@@MATH_${idx}@@`;
+            });
+
+            // 5. Escape remaining HTML
+            text = escapeHtml(text);
+
+            // 6. Block-level Markdown rendering
+            const lines = text.split("\n");
+            const htmlParts = [];
+            let i = 0;
+
+            while (i < lines.length) {
+                const line = lines[i];
+                const trimmed = line.trim();
+
+                if (!trimmed) {
+                    i += 1;
+                    continue;
+                }
+
+                // Standalone protected code block
+                if (/^@@CODEBLOCK_\d+@@$/.test(trimmed)) {
+                    htmlParts.push(trimmed);
+                    i += 1;
+                    continue;
+                }
+
+                // Horizontal rule
+                if (/^(-{3,}|\*{3,})$/.test(trimmed)) {
+                    htmlParts.push("<hr>");
+                    i += 1;
+                    continue;
+                }
+
+                // Headings
+                const headingMatch = trimmed.match(/^(#{1,4})\s+(.+)$/);
+                if (headingMatch) {
+                    const level = headingMatch[1].length;
+                    htmlParts.push(`<h${level}>${applyInlineMarkdown(headingMatch[2])}</h${level}>`);
+                    i += 1;
+                    continue;
+                }
+
+                // Blockquote
+                if (trimmed.startsWith("&gt; ")) {
+                    const quoteLines = [];
+                    while (i < lines.length && lines[i].trim().startsWith("&gt; ")) {
+                        quoteLines.push(applyInlineMarkdown(lines[i].trim().slice(5)));
+                        i += 1;
+                    }
+                    htmlParts.push(`<blockquote>${quoteLines.join("<br>")}</blockquote>`);
+                    continue;
+                }
+
+                // Markdown table
+                if (
+                    trimmed.includes("|") &&
+                    i + 1 < lines.length &&
+                    /^\s*\|?(\s*:?-+:?\s*\|)+\s*:?-+:?\s*\|?\s*$/.test(lines[i + 1])
+                ) {
+                    const parseRow = (rowStr) =>
+                        rowStr
+                            .trim()
+                            .replace(/^\|/, "")
+                            .replace(/\|$/, "")
+                            .split("|")
+                            .map((cell) => applyInlineMarkdown(cell.trim()));
+
+                    const headers = parseRow(trimmed);
+                    i += 2; // skip header and separator
+                    const bodyRows = [];
+                    while (i < lines.length && lines[i].trim().includes("|")) {
+                        bodyRows.push(parseRow(lines[i]));
+                        i += 1;
+                    }
+                    const thead = `<thead><tr>${headers.map((h) => `<th>${h}</th>`).join("")}</tr></thead>`;
+                    const tbody = bodyRows.length
+                        ? `<tbody>${bodyRows.map((r) => `<tr>${r.map((c) => `<td>${c}</td>`).join("")}</tr>`).join("")}</tbody>`
+                        : "";
+                    htmlParts.push(`<table>${thead}${tbody}</table>`);
+                    continue;
+                }
+
+                // Unordered list
+                if (/^[-*]\s+/.test(trimmed)) {
+                    const items = [];
+                    while (i < lines.length && /^[-*]\s+/.test(lines[i].trim())) {
+                        items.push(`<li>${applyInlineMarkdown(lines[i].trim().replace(/^[-*]\s+/, ""))}</li>`);
+                        i += 1;
+                    }
+                    htmlParts.push(`<ul>${items.join("")}</ul>`);
+                    continue;
+                }
+
+                // Ordered list
+                if (/^\d+\.\s+/.test(trimmed)) {
+                    const items = [];
+                    while (i < lines.length && /^\d+\.\s+/.test(lines[i].trim())) {
+                        items.push(`<li>${applyInlineMarkdown(lines[i].trim().replace(/^\d+\.\s+/, ""))}</li>`);
+                        i += 1;
+                    }
+                    htmlParts.push(`<ol>${items.join("")}</ol>`);
+                    continue;
+                }
+
+                // Paragraph (collect until blank line or next block)
+                const paraLines = [];
+                while (
+                    i < lines.length &&
+                    lines[i].trim() !== "" &&
+                    !/^(#{1,4}\s+|[-*]\s+|\d+\.\s+|&gt;\s+|(-{3,}|\*{3,})$|@@CODEBLOCK_\d+@@$)/.test(lines[i].trim())
+                ) {
+                    paraLines.push(applyInlineMarkdown(lines[i].trim()));
+                    i += 1;
+                }
+                htmlParts.push(`<p>${paraLines.join("<br>")}</p>`);
+            }
+
+            let html = htmlParts.join("");
+
+            // 7. Restore protected math, inline code, and code blocks
+            html = html.replace(/@@MATH_(\d+)@@/g, (_m, idx) => mathBlocks[Number(idx)] || "");
+            html = html.replace(/@@INLINECODE_(\d+)@@/g, (_m, idx) => inlineCodes[Number(idx)] || "");
+            html = html.replace(/@@CODEBLOCK_(\d+)@@/g, (_m, idx) => codeBlocks[Number(idx)] || "");
+
+            return html;
+        }
+
+        function renderLatexInElement(el) {
+            if (typeof renderMathInElement === "function") {
+                renderMathInElement(el, {
+                    delimiters: [
+                        { left: "$$", right: "$$", display: true },
+                        { left: "\\[", right: "\\]", display: true },
+                        { left: "$", right: "$", display: false },
+                        { left: "\\(", right: "\\)", display: false },
+                    ],
+                    throwOnError: false,
+                });
+            }
+        }
 
         function showWelcome() {
             if (!document.getElementById("welcome")) {
@@ -218,8 +632,8 @@
                 welcomeDiv.id = "welcome";
                 welcomeDiv.innerHTML = `
                     <h2>Welcome to PRAKRITI</h2>
-                    <p>Ask questions about your factory, pollution and sustainable alternatives.</p>
-                    <p>Your conversations are saved to your account.</p>
+                    <p>Ask questions about your factory, pollution, calculations, and sustainable alternatives.</p>
+                    <p>Click <strong>+</strong> below to upload <strong>.pdf</strong>, <strong>.txt</strong>, or <strong>.docx</strong> files into your processed chat documents.</p>
                 `;
                 chatArea.appendChild(welcomeDiv);
             }
@@ -232,23 +646,173 @@
             }
         }
 
+        function appendNotice(text) {
+            removeWelcome();
+            const noticeDiv = document.createElement("div");
+            noticeDiv.className = "system-notice";
+            noticeDiv.textContent = text;
+            chatArea.appendChild(noticeDiv);
+            chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
         function appendMessage(role, content, createdAt) {
             removeWelcome();
             const messageDiv = document.createElement("div");
             messageDiv.className = `message ${role === "user" ? "user-message" : "assistant-message"}`;
-            messageDiv.textContent = content;
+
+            if (role === "assistant") {
+                const bodyDiv = document.createElement("div");
+                bodyDiv.className = "message-body";
+                bodyDiv.innerHTML = formatMarkdownWithLatex(content);
+                messageDiv.appendChild(bodyDiv);
+                renderLatexInElement(bodyDiv);
+            } else {
+                const bodyDiv = document.createElement("div");
+                bodyDiv.textContent = content;
+                messageDiv.appendChild(bodyDiv);
+            }
 
             if (createdAt) {
                 const meta = document.createElement("span");
                 meta.className = "message-meta";
                 const date = new Date(createdAt);
-                const label = role === "user" ? "You" : "PRAKRITI";
+                const label = role === "user" ? "You" : "PRAKRITI (Qwen 2.5)";
                 meta.textContent = `${label} • ${date.toLocaleTimeString([], { hour: "2-digit", minute: "2-digit" })}`;
                 messageDiv.appendChild(meta);
             }
 
             chatArea.appendChild(messageDiv);
             chatArea.scrollTop = chatArea.scrollHeight;
+        }
+
+        function renderKnowledgeBaseDocs(chatDocs, kbDocs = [], ragAvailable = true) {
+            kbDocsList.innerHTML = "";
+            if (!ragAvailable) {
+                kbCountLabel.textContent = "RAG offline (run main.py in rag-pipline)";
+                adminKbLabel.textContent = "Admin Instructions: offline";
+                return;
+            }
+            const list = Array.isArray(chatDocs) ? chatDocs : [];
+            const adminList = Array.isArray(kbDocs) ? kbDocs : [];
+            kbCountLabel.textContent = `${list.length} processed`;
+            adminKbLabel.textContent = `Admin Instructions: ${adminList.length} active`;
+            adminKbLabel.title = adminList.length
+                ? adminList.map((d) => d.filename).join(", ")
+                : "Admin general instruction documents placed in rag-pipline/knowledge_base";
+
+            list.forEach((doc) => {
+                const pill = document.createElement("span");
+                pill.className = "kb-doc-pill";
+                pill.title = `${doc.chunks || 0} chunks processed`;
+
+                const label = document.createElement("span");
+                label.textContent = `📄 ${doc.filename}`;
+
+                const removeBtn = document.createElement("button");
+                removeBtn.type = "button";
+                removeBtn.className = "kb-doc-remove";
+                removeBtn.title = `Remove ${doc.filename}`;
+                removeBtn.textContent = "×";
+                removeBtn.addEventListener("click", () => deleteChatDocument(doc.filename));
+
+                pill.appendChild(label);
+                pill.appendChild(removeBtn);
+                kbDocsList.appendChild(pill);
+            });
+        }
+
+        async function deleteChatDocument(filename) {
+            setStatus("");
+            try {
+                const data = await apiRequest(`/api/chats/documents/${encodeURIComponent(filename)}`, {
+                    method: "DELETE",
+                });
+                const currentAdminText = adminKbLabel.textContent;
+                await loadKnowledgeBaseDocs();
+                appendNotice(`🗑️ Removed from chat_documents: ${filename}`);
+            } catch (err) {
+                setStatus(err.message || "Failed to remove document.");
+            }
+        }
+
+        async function loadKnowledgeBaseDocs() {
+            try {
+                const data = await apiRequest("/api/chats/documents");
+                renderKnowledgeBaseDocs(
+                    data.chatDocuments || data.documents || [],
+                    data.knowledgeBaseDocuments || [],
+                    data.ragAvailable !== false
+                );
+            } catch {
+                renderKnowledgeBaseDocs([], [], false);
+            }
+        }
+
+        async function uploadSelectedFiles(fileList) {
+            const files = Array.from(fileList || []);
+            if (files.length === 0) {
+                return;
+            }
+
+            for (const file of files) {
+                const lower = file.name.toLowerCase();
+                if (!ALLOWED_EXTENSIONS.some((ext) => lower.endsWith(ext))) {
+                    setStatus(`Unsupported file "${file.name}". Only .pdf, .txt, and .docx are allowed.`);
+                    docUploadInput.value = "";
+                    return;
+                }
+            }
+
+            const formData = new FormData();
+            files.forEach((file) => formData.append("files", file));
+
+            setStatus(`Uploading and indexing ${files.length} document(s)...`, "info");
+            uploadPlusBtn.disabled = true;
+            kbUploadBtn.disabled = true;
+
+            try {
+                const token = getAuthToken();
+                const response = await fetch(`${PRAKRITI_API_BASE}/api/chats/upload`, {
+                    method: "POST",
+                    headers: token ? { Authorization: `Bearer ${token}` } : {},
+                    body: formData,
+                });
+
+                const data = await response.json().catch(() => ({}));
+                if (response.status === 401) {
+                    clearAuthSession();
+                    window.location.href = "index.html?login=required";
+                    return;
+                }
+                if (!response.ok) {
+                    throw new Error(data.message || "Document upload failed.");
+                }
+
+                renderKnowledgeBaseDocs(
+                    data.chat_documents || data.documents || [],
+                    data.knowledge_base_documents || [],
+                    true
+                );
+
+                const uploaded = Array.isArray(data.uploaded) ? data.uploaded : [];
+                if (uploaded.length > 0) {
+                    const summary = uploaded
+                        .map((item) => `${item.filename} (${item.chunks_added} chunks)`)
+                        .join(", ");
+                    appendNotice(`📄 Processed & saved to chat_documents: ${summary}`);
+                }
+                if (Array.isArray(data.errors) && data.errors.length > 0) {
+                    setStatus(data.errors.map((e) => `${e.filename}: ${e.error}`).join(" | "));
+                } else {
+                    setStatus("");
+                }
+            } catch (err) {
+                setStatus(err.message || "Failed to upload document.");
+            } finally {
+                uploadPlusBtn.disabled = false;
+                kbUploadBtn.disabled = false;
+                docUploadInput.value = "";
+            }
         }
 
         async function loadDashboard() {
@@ -265,7 +829,11 @@
                     ? `${user.name} (${user.factoryName})`
                     : user.name;
 
-                const chatData = await apiRequest("/api/chats");
+                const [chatData] = await Promise.all([
+                    apiRequest("/api/chats"),
+                    loadKnowledgeBaseDocs(),
+                ]);
+
                 chatArea.innerHTML = "";
                 if (!chatData.messages || chatData.messages.length === 0) {
                     showWelcome();
@@ -280,7 +848,7 @@
                     window.location.href = "index.html?login=required";
                     return;
                 }
-                chatStatus.textContent = err.message || "Could not connect to backend.";
+                setStatus(err.message || "Could not connect to backend.");
             }
         }
 
@@ -290,9 +858,9 @@
                 return;
             }
 
-            chatStatus.textContent = "";
+            setStatus("Generating response with Qwen 2.5...", "info");
             sendButton.disabled = true;
-            sendButton.textContent = "Sending...";
+            sendButton.textContent = "Thinking...";
 
             try {
                 const data = await apiRequest("/api/chats", {
@@ -306,13 +874,14 @@
                     data.assistantMessage.createdAt
                 );
                 messageInput.value = "";
+                setStatus("");
             } catch (err) {
                 if (err.status === 401) {
                     clearAuthSession();
                     window.location.href = "index.html?login=required";
                     return;
                 }
-                chatStatus.textContent = err.message || "Failed to send message.";
+                setStatus(err.message || "Failed to send message.");
             } finally {
                 sendButton.disabled = false;
                 sendButton.textContent = "Send";
@@ -320,14 +889,18 @@
             }
         }
 
+        uploadPlusBtn.addEventListener("click", () => docUploadInput.click());
+        kbUploadBtn.addEventListener("click", () => docUploadInput.click());
+        docUploadInput.addEventListener("change", () => uploadSelectedFiles(docUploadInput.files));
+
         document.getElementById("clearChatBtn").addEventListener("click", async () => {
-            chatStatus.textContent = "";
+            setStatus("");
             try {
                 await apiRequest("/api/chats", { method: "DELETE" });
                 chatArea.innerHTML = "";
                 showWelcome();
             } catch (err) {
-                chatStatus.textContent = err.message || "Failed to clear chat history.";
+                setStatus(err.message || "Failed to clear chat history.");
             }
         });
 
@@ -343,7 +916,15 @@
             }
         });
 
-        loadDashboard();
+        window.addEventListener("DOMContentLoaded", () => {
+            loadDashboard();
+        });
+
+        window.addEventListener("load", () => {
+            document.querySelectorAll(".assistant-message .message-body").forEach((el) => {
+                renderLatexInElement(el);
+            });
+        });
     </script>
 </body>
 </html>
